@@ -137,7 +137,7 @@ nav{right:5%}#ready{top:36%}#footer{bottom:6vh;font-size:12px;letter-spacing:.08
 <div id="veil" role="dialog" aria-modal="true" aria-labelledby="words" hidden>
 <div id="letter"><canvas width="900" height="558"></canvas><span id="words" class="sr"></span><button class="round" id="close" aria-label="收起星笺"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
 </div>
-<script type="text/plain" id="fullEngine">
+<script>
 'use strict';
 (()=>{
 const $=sel=>document.querySelector(sel), sky=$('#sky'), g=sky.getContext('2d',{alpha:false});
@@ -1166,96 +1166,6 @@ if(guestName&&guestName.trim()){
  nameField.value=Array.from(guestName.trim()).slice(0,24).join('');
  submitName(new Event('personalized'));
 }
-})();
-</script>
-<script>(function () {
-  var original = document.getElementById('fullEngine');
-  function mobile() {
-    var canvas = document.getElementById('sky'), ctx = canvas.getContext('2d');
-    var logo = document.getElementById('logo'), lc = logo.getContext('2d');
-    var intro = document.getElementById('intro'), ready = document.getElementById('ready');
-    var name = document.getElementById('name'), main = document.querySelector('main');
-    var sound = document.getElementById('sound'), song = document.getElementById('beforeHeart');
-    var replay = document.getElementById('replay'), screen = document.getElementById('screen');
-    var w, h, stars = [], particles = [], start = -1, tick = 0, enabled = true, who = '';
-    function resize() {
-      w = window.innerWidth; h = window.innerHeight;
-      var d = Math.min(window.devicePixelRatio || 1, 1.5);
-      canvas.width = w*d; canvas.height = h*d; ctx.setTransform(d,0,0,d,0,0);
-      lc.clearRect(0,0,logo.width,logo.height);
-      lc.fillStyle='#ffe0af'; lc.textAlign='center'; lc.textBaseline='middle';
-      lc.font='bold 165px serif'; lc.fillText('奔赴 2027',logo.width/2,logo.height/2);
-    }
-    function burst(x,y) {
-      var colors=['#ffc77e','#ff91b7','#a99aff','#86d9ff'];
-      var col=colors[Math.floor(Math.random()*4)];
-      for(var i=0;i<55;i++){
-        var a=Math.random()*Math.PI*2, v=1+Math.random()*3;
-        particles.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:40+Math.random()*28,col:col});
-      }
-    }
-    for(var i=0;i<120;i++) stars.push([Math.random(),Math.random(),Math.random()*1.6+.3]);
-    function frame() {
-      tick++;
-      var bg=ctx.createLinearGradient(0,0,w,h);
-      bg.addColorStop(0,'#090d26');bg.addColorStop(.55,'#20123b');bg.addColorStop(1,'#080a20');
-      ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
-      for(var i=0;i<stars.length;i++){
-        var s=stars[i];ctx.globalAlpha=.45+.3*Math.sin(tick*.035+i);
-        ctx.fillStyle='#ffe6c0';ctx.fillRect(s[0]*w,s[1]*h,s[2],s[2]);
-      }
-      ctx.globalAlpha=1;
-      if(start>=0){
-        var t=(Date.now()-start)/1000;
-        if(t>2.9 && tick%25===0)burst(w*(.12+Math.random()*.76),h*(.12+Math.random()*.5));
-        if(t<3 || t>3){
-          var label=t<3?String(3-Math.floor(t)):t<6?'元旦快乐 2027':who+'，元旦快乐';
-          ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ffe1af';
-          ctx.font='bold '+Math.min(w/(label.length*.62),t<3?100:42)+'px serif';
-          ctx.fillText(label,w/2,h*.46,w*.91);
-        }
-        if(t>9){replay.hidden=false;}
-      }
-      for(var j=particles.length-1;j>=0;j--){
-        var p=particles[j];p.x+=p.vx;p.y+=p.vy;p.vy+=.025;p.vx*=.985;p.life--;
-        if(p.life<=0){particles.splice(j,1);continue;}
-        ctx.globalAlpha=Math.min(1,p.life/22);ctx.fillStyle=p.col;ctx.fillRect(p.x,p.y,2.4,2.4);
-      }
-      ctx.globalAlpha=1;requestAnimationFrame(frame);
-    }
-    function next(){
-      who=(name.value||'').replace(/^\s+|\s+$/g,'')||'亲爱的你';
-      ready.querySelector('h2').textContent=who+'，你准备好迎接 2027 了吗？';
-      intro.hidden=true;ready.hidden=false;ready.classList.remove('fade');
-    }
-    document.getElementById('next').onclick=next;
-    name.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();next();}};
-    document.getElementById('go').onclick=function(){
-      main.hidden=true;document.body.className='playing';start=Date.now();
-      if(enabled){song.volume=.58;var p=song.play();if(p&&p.catch)p.catch(function(){});}
-      burst(w/2,h*.36);
-    };
-    sound.onclick=function(){
-      enabled=!enabled;sound.setAttribute('aria-pressed',String(enabled));
-      if(!enabled)song.pause();else if(start>=0){var p=song.play();if(p&&p.catch)p.catch(function(){});}
-    };
-    screen.onclick=function(){
-      var el=document.documentElement;
-      if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();
-      else if(el.requestFullscreen){var p=el.requestFullscreen();if(p&&p.catch)p.catch(function(){});}
-    };
-    replay.onclick=function(){
-      song.pause();song.currentTime=0;start=-1;main.hidden=false;intro.hidden=false;
-      ready.hidden=true;replay.hidden=true;document.body.className='';particles=[];
-    };
-    var m=location.search.match(/[?&]name=([^&]*)/);
-    if(m){try{name.value=decodeURIComponent(m[1].replace(/\+/g,' ')).slice(0,24);if(name.value)next();}catch(e){}}
-    resize();window.addEventListener('resize',resize);
-    document.documentElement.classList.add('started');requestAnimationFrame(frame);
-  }
-  if(/MicroMessenger|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||window.innerWidth<700){mobile();return;}
-  var script=document.createElement('script');script.text=original.textContent;document.body.appendChild(script);
-  setTimeout(function(){if(!document.documentElement.classList.contains('started'))mobile();},1800);
 })();
 </script>
 </body>
